@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Billing - Create Invoice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script>
+        function toggleNewCustomerFields() {
+            const select = document.querySelector("select[name='customer_id']");
+            const newCustomerFields = document.getElementById("newCustomerFields");
+
+            if (select.value === "") {
+                newCustomerFields.style.display = "block";
+            } else {
+                newCustomerFields.style.display = "none";
+            }
+        }
+
+        function addItem() {
+        const container = document.getElementById('items');
+        const selectedItems = Array.from(document.querySelectorAll('select[name=\"item_id\"]')).map(sel => sel.value);
+
+        const newRow = document.createElement('div');
+        newRow.className = 'item-row';
+
+        let dropdown = `<label>Item:</label><select name="item_id" class="dropdown">`;
+        {% for item in items %}
+            if (!selectedItems.includes("{{ item.item_id|string }}")) {
+                dropdown += `<option value="{{ item.item_id }}">{{ item.name }} - ₹{{ item.price }}</option>`;
+            }
+        {% endfor %}
+        dropdown += `</select>`;
+
+        newRow.innerHTML = dropdown + `
+            <label>Quantity:</label>
+            <input type="number" name="quantity" class="input-small" min="1" value="1" required>
+        `;
+
+        container.appendChild(newRow);
+    }
+    </script>
+</head>
+<body>
+
+    <h1>Create Invoice</h1>
+
+    <form action="/add_invoice" method="POST" class="form-container">
+
+        <fieldset>
+            <legend>Customer Info</legend>
+            
+            <label>Select Existing Customer:</label>
+            <select name="customer_id" class="dropdown" onchange="toggleNewCustomerFields()">
+                <option value="">-- New Customer --</option>
+                {% for customer in customers %}
+                    <option value="{{ customer.customer_id }}">{{ customer.name }}</option>
+                {% endfor %}
+            </select><br><br>
+
+            <div id="newCustomerFields" style="display: block;">
+                <label>Or Enter New Customer:</label><br>
+                <input type="text" name="new_name" class="input" placeholder="Name">
+                <input type="text" name="new_phone" class="input" placeholder="Phone">
+                <input type="text" name="new_address" class="input" placeholder="Address">
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Items</legend>
+            <div id="items" class="item-group">
+                <div class="item-row">
+                    <select name="item_id" class="dropdown">
+                        {% for item in items %}
+                            <option value="{{ item.item_id }}">{{ item.name }} - ₹{{ item.price }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="quantity" class="input-small" min="1" value="1" required>
+                </div>
+            </div>
+            <button type="button" onclick="addItem()" class="button">+ Add Another Item</button>
+        </fieldset>
+
+        <button type="submit" class="button">Generate Invoice</button>
+    </form>
+
+</body>
+</html>
+
+
+
+

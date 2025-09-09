@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h1>Invoices summary</h1>
+
+    {% if invoices %}
+    <table border="1">
+        <tr>
+            <th>Invoice ID</th>
+            <th>Date</th>
+            <th>Total Amount</th>
+            <th>Payment Status</th>
+            <th>Action</th>
+        </tr>
+        {% for invoice in invoices %}
+        <tr>
+            <td>{{ invoice.invoice_id }}</td>
+            <td>{{ invoice.invoice_date if invoice.invoice_date else invoice.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>₹{{ invoice.total_amount }}</td>
+            <td>{{ invoice.payment_status }}</td>
+            <td>
+                {% if invoice.payment_status != 'Paid' %}
+                    <a href="/mark_paid/{{ invoice.invoice_id }}">Mark as Paid</a>
+                {% else %}
+                    ✔ Paid
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+        <p>No invoices found for this customer.</p>
+    {% endif %}
+</body>
+</html>
