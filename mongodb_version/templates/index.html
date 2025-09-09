@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MongoDB Billing System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h2>Create Invoice</h2>
+
+    <form action="/add_invoice" method="POST">
+        <fieldset>
+            <legend>Customer Info</legend>
+            <label>Select Existing Customer:</label>
+            <select name="customer_id">
+                <option value="">-- New Customer --</option>
+                {% for customer in customers %}
+                    <option value="{{ customer._id }}">{{ customer.name }}</option>
+                {% endfor %}
+            </select><br><br>
+
+            <label>Or Enter New Customer:</label><br>
+            <input type="text" name="new_name" placeholder="Name">
+            <input type="text" name="new_phone" placeholder="Phone">
+            <input type="text" name="new_address" placeholder="Address">
+        </fieldset>
+
+        <fieldset>
+            <legend>Items</legend>
+            <div id="items">
+                <div class="item-row">
+                    <label>Item:</label>
+                    <select name="item_id">
+                        {% for item in items %}
+                            <option value="{{ item.item_id }}">{{ item.item_name }} - ₹{{ item.price }}</option>
+                        {% endfor %}
+                    </select>
+                    <label>Quantity:</label>
+                    <input type="number" name="quantity" min="1" value="1">
+                </div>
+            </div>
+            <button type="button" onclick="addItem()">+ Add Another Item</button>
+        </fieldset>
+
+        <br>
+        <button type="submit">Generate Invoice</button>
+    </form>
+
+    <script>
+        function addItem() {
+            const container = document.getElementById('items');
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <label>Item:</label>
+                <select name="item_id">
+                    {% for item in items %}
+                        <option value="{{ item.item_id }}">{{ item.item_name }} - ₹{{ item.price }}</option>
+                    {% endfor %}
+                </select>
+                <label>Quantity:</label>
+                <input type="number" name="quantity" min="1" value="1">
+            `;
+            container.appendChild(row);
+        }
+    </script>
+</body>
+</html>
